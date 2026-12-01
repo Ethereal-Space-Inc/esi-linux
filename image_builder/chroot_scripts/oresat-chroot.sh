@@ -167,16 +167,16 @@ rtc-rv3028
 __EOF__
 
 # add config
-cat <<__EOF__ >"/etc/systemd/system/rtc-mode.service"
+cat <<__EOF__ >"/etc/systemd/system/rtc-config.service"
 [Unit]
-Description=Enable RTC-RV3028 Level Switching Mode (LSM)
+Description=RTC-RV3028 Configurations
 
 [Service]
 Type=oneshot
 User=root
 Group=root
 RemainAfterExit=True
-ExecStart=/opt/scripts/rtc_mode.sh
+ExecStart=/opt/scripts/rtc_config.sh
 
 [Install]
 WantedBy=multi-user.target
@@ -184,7 +184,7 @@ Alias=rtc.service
 __EOF__
 
 # enable service
-systemctl enable rtc-mode.service
+systemctl enable rtc-config.service
 
 ##############################################################################
 echo "Log: (chroot) setup udev rules"
