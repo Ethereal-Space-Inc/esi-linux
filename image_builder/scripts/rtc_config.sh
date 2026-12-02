@@ -42,19 +42,5 @@ rtc_clock=$(hwclock --rtc=/dev/"$rtc_dev" --show --utc)
 #check if extracted string exists
 if [ -z "$rtc_clock" ]; then
     echo "RTC-RV3028 time invalid (PORF / power loss)..."
-    echo "Syncing RTC-RV3028 from system clock..."
-    hwclock --rtc=/dev/"$rtc_dev" --systohc --utc
-    echo "RTC-RV3028 set from system clock; GPS required to update/sync clocks..."
-    exit 0
-fi
-
-#get date/time from main clock
-rtc_date=$(date -d "$rtc_clock")
-sys_date=$(date)
-if [ "$rtc_date" == "$sys_date" ]; then
-    if [ $(("$rtc_date" +%Y)) -eq 2000 ]; then
-    echo "Clock times are invalid; GPS required to update/sync clocks..."
-    fi
-else
-    echo "Clocks out of sync; GPS required to update/sync clocks..."
+    echo "GPS required to update/sync clocks..."
 fi
