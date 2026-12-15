@@ -170,6 +170,7 @@ __EOF__
 cat <<__EOF__ >"/etc/systemd/system/rtc-config.service"
 [Unit]
 Description=RTC-RV3028 Configurations
+After=network.target oresat-c3-watchdog.service
 
 [Service]
 Type=oneshot
