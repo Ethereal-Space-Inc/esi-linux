@@ -167,9 +167,11 @@ rtc-rv3028
 __EOF__
 
 # add config
+# might have to remove oresat-c3-watchdog and add BEFORE systemd-udevd.service
 cat <<__EOF__ >"/etc/systemd/system/rtc-config.service"
 [Unit]
 Description=RTC-RV3028 Configurations
+After=network.target oresat-c3-watchdog.service 
 
 [Service]
 Type=oneshot
@@ -197,6 +199,9 @@ ENV{OF_FULLNAME}=="/ocp/interconnect@48000000/segment@0/target-module@4c000/gpio
 ENV{OF_FULLNAME}=="/ocp/interconnect@48000000/segment@100000/target-module@ac000/gpio@0", SYMLINK+="gpio/gpiochip2"
 ENV{OF_FULLNAME}=="/ocp/interconnect@48000000/segment@100000/target-module@ae000/gpio@0", SYMLINK+="gpio/gpiochip3"
 __EOF__
+
+#add additional udev rules for clocks/rtc -> 28 for rv30'28'
+#if added, ensure rtc-config.service is BEFORE 'systemd-udevd.service(8)' to ensure that RTC-RV3028 is enabled and can be renamed
 
 ##############################################################################
 # TODO:
