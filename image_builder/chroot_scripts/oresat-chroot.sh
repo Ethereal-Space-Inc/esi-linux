@@ -167,10 +167,11 @@ rtc-rv3028
 __EOF__
 
 # add config
+# might have to remove oresat-c3-watchdog and add BEFORE systemd-udevd.service
 cat <<__EOF__ >"/etc/systemd/system/rtc-config.service"
 [Unit]
 Description=RTC-RV3028 Configurations
-After=network.target oresat-c3-watchdog.service
+After=network.target oresat-c3-watchdog.service 
 
 [Service]
 Type=oneshot
@@ -198,6 +199,9 @@ ENV{OF_FULLNAME}=="/ocp/interconnect@48000000/segment@0/target-module@4c000/gpio
 ENV{OF_FULLNAME}=="/ocp/interconnect@48000000/segment@100000/target-module@ac000/gpio@0", SYMLINK+="gpio/gpiochip2"
 ENV{OF_FULLNAME}=="/ocp/interconnect@48000000/segment@100000/target-module@ae000/gpio@0", SYMLINK+="gpio/gpiochip3"
 __EOF__
+
+#add additional udev rules for clocks/rtc -> 28 for rv30'28'
+#if added, ensure rtc-config.service is BEFORE 'systemd-udevd.service(8)' to ensure that RTC-RV3028 is enabled and can be renamed
 
 ##############################################################################
 # TODO:
@@ -259,6 +263,46 @@ systemctl enable systemd-networkd.service
 
 python3 -m pip install --break-system-packages \
   --force-reinstall --no-cache-dir --no-binary pyyaml,pyserial pyyaml pyserial
+
+##############################################################################
+#Maybe keep this in anyways to build prucam deb...
+#https://debian.oresat.org/debian/ already includes prucam deb version 1.1.0-0
+if [ "${rfs_hostname}" == "oresat-star-tracker" ]; then
+    echo "Log: (chroot) build and install prucam-ar013x"
+
+    prucam_dir="/tmp/oresat-prucam-ar013x"
+    git clone https://github.com/oresat/oresat-prucam-ar013x "${prucam_dir}"
+
+    (cd "${prucam_dir}" && bash -e ./makedeb.sh)
+    apt-get install -y "${prucam_dir}"/prucam-ar013x_*_armhf.deb
+
+    if ! dkms status -m prucam-ar013x | grep -q installed; then
+        echo "ERROR: (chroot) prucam kernel module failed to build"
+        exit 1
+    fi
+
+    rm -rf "${prucam_dir}"
+    echo "prucam" >/etc/modules-load.d/prucam.conf
+fi
+
+##############################################################################
+# TODO: Get AT86RF215 UHF stuff for ESI (setup script section)
+#if [ "${rfs_hostname}" == "oresat-c3" ]; then
+#    echo "Log: (chroot) Install oresat-at86rf215-driver for ESI.."
+#
+#    at86_dir="/tmp/at86_dir"
+#    git clone --branch esi https://github.com/oresat/oresat-at86rf215-driver "${at86_dir}"
+#
+#    (cd "${at86_dir}" && cargo deb --target=armv7-unknown-linux-gnueabihf)
+#    apt-get -y "${at86_dir}"/target/debian/oresat-at86rf215*.deb
+#
+#    if [ ! -x /usr/bin/uhf_daemon ]; then
+#        echo "ERROR: (chroot) /usr/bin/uhf_daemon is missing"
+#        exit 1
+#    fi
+#
+#    rm -rf "${at86_dir}"
+#fi
 
 ##############################################################################
 echo "Log: (chroot) add oresat device trees to /boot"

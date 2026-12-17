@@ -113,6 +113,16 @@ FDT /dtbs/${kernel_version}/${fdt}
 APPEND console=ttyS0,115200 root=/dev/mmcblk0p2 rw rootwait
 __EOF__
 
+###############################################################################################
+#temporary solution to prucam .dtbo file movement
+if [ "${rfs_hostname}" == "oresat-star-tracker" ]; then
+    if [ -n "${oresat_boot_overlays}" ]; then
+      cp -v "${root_fs}/lib/firmware/${oresat_boot_overlays}" "${boot_fs}"
+      echo "#FDTOVERLAYS /${oresat_boot_overlays}" >>"${boot_fs}/extlinux/extlinux.conf"
+    fi
+fi
+###############################################################################################
+
 if [ ! -f ./genimage.cfg ]; then
   echo "ERROR: (post-build) genimage configuration missing"
   exit 1
