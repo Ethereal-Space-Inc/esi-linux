@@ -122,6 +122,39 @@ if [ "${rfs_hostname}" == "oresat-star-tracker" ]; then
     fi
 fi
 ###############################################################################################
+# maybe add auto install oresat-at86rf215-driver?...
+# should I add dev and generic card to list of cards to install deb package
+# This is incomplete and not correct -> comment out until complete
+#if [ "${rfs_hostname}" == "oresat-c3" ]; then
+#    at86_dir="/tmp/oresat-at86rf215-driver"
+#    git clone --branch esi https://github.com/oresat/oresat-at86rf215-driver "${at86_dir}"
+#    cd "${at86_dir}"
+#
+#    #should I install dependencies? if so, just remove them after?
+#    apt-get -y gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf
+#    curl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf | sh
+#    cargo install cargo-deb
+#    rustup target add armv7-unknown-linux-gnueabihf
+#
+#    #run cargo build
+#    cargo deb --target=armv7-unknown-linux-gnueabihf
+#
+#    #get .deb from /target/debian
+#    #need to make more robust, the file path could change
+#    cd target/debian/
+#
+#    #mounting is an issue, I don't want to blindly mount a device (as in sd<?>) and copy into it
+#    #but mounting and copying, I could also install?...
+#    #trying to be smart... check for sd cards, check for any sd card that has a 2 partitions one boot and one root; maybe also size?
+#    devices=$(lsblk | grep sd)
+#
+#    #once completed
+#    #   umount
+#    rm -rf "${at86_dir}"
+#
+#fi
+
+###############################################################################################
 
 if [ ! -f ./genimage.cfg ]; then
   echo "ERROR: (post-build) genimage configuration missing"

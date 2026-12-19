@@ -286,25 +286,6 @@ if [ "${rfs_hostname}" == "oresat-star-tracker" ]; then
 fi
 
 ##############################################################################
-# TODO: Get AT86RF215 UHF stuff for ESI (setup script section)
-#if [ "${rfs_hostname}" == "oresat-c3" ]; then
-#    echo "Log: (chroot) Install oresat-at86rf215-driver for ESI.."
-#
-#    at86_dir="/tmp/at86_dir"
-#    git clone --branch esi https://github.com/oresat/oresat-at86rf215-driver "${at86_dir}"
-#
-#    (cd "${at86_dir}" && cargo deb --target=armv7-unknown-linux-gnueabihf)
-#    apt-get -y "${at86_dir}"/target/debian/oresat-at86rf215*.deb
-#
-#    if [ ! -x /usr/bin/uhf_daemon ]; then
-#        echo "ERROR: (chroot) /usr/bin/uhf_daemon is missing"
-#        exit 1
-#    fi
-#
-#    rm -rf "${at86_dir}"
-#fi
-
-##############################################################################
 echo "Log: (chroot) add oresat device trees to /boot"
 dtb_dirs=(/boot/dtbs/*)
 
